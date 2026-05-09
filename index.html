@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Anxiety Coach</title>
+<style>
+  :root {
+    --bg: #f0f0fb;
+    --card-bg: #ffffff;
+    --accent: #d4b8d8;
+    --accent2: #b8d8ce;
+    --accent3: #c8b8d8;
+    --text: #3a3555;
+    --text-soft: #6b638a;
+    --mint: #a8d5c8;
+    --lavender: #d4b8d8;
+    --deep: #7b6ba8;
+    --pink-soft: #e8c8d4;
+    --shadow: 0 4px 20px rgba(100,80,140,0.10);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Top bar */
+  .topbar {
+    background: linear-gradient(135deg, #e8e0f8 0%, #d4eae4 100%);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid #e0d8f0;
+  }
+  .topbar-title {
+    font-size: 0.85rem;
+    color: var(--text-soft);
+    font-weight: 600;
+  }
+  .api-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .api-row label {
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    white-space: nowrap;
+  }
+  .api-row input {
+    padding: 6px 12px;
+    border: 1px solid var(--accent);
+    border-radius: 20px;
+    background: white;
+    font-size: 0.8rem;
+    width: 220px;
+    color: var(--text);
+    outline: none;
+  }
+  .api-row input:focus { border-color: var(--deep); }
+  .save-key-btn {
+    padding: 6px 14px;
+    background: var(--deep);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .save-key-btn:hover { opacity: 0.85; }
+  .sound-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    color: var(--text-soft);
+    user-select: none;
+  }
+  .sound-toggle input { cursor: pointer; }
+
+  /* Main layout */
+  .main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  /* Header */
+  .hero {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .hero-emoji { font-size: 3rem; margin-bottom: 8px; }
+  .hero h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--deep);
+    margin-bottom: 8px;
+  }
+  .hero p {
+    color: var(--text-soft);
+    font-size: 1.05rem;
+  }
+
+  /* Check-in card */
+  .checkin-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow);
+    border: 1px solid #ece8f8;
+  }
+  .checkin-card h2 {
+    font-size: 1.25rem;
+    color: var(--deep);
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+
+  /* Mood buttons */
+  .mood-grid {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .mood-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 14px 18px;
+    border: 2px solid #ece8f8;
+    border-radius: 14px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-width: 100px;
+    font-size: 0.82rem;
+    color: var(--text-soft);
+    font-family: inherit;
+  }
+  .mood-btn .emoji { font-size: 1.8rem; }
+  .mood-btn:hover { border-color: var(--accent); background: #f8f4fc; transform: translateY(-2px); }
+  .mood-btn.selected { border-color: var(--deep); background: #ede8f8; color: var(--deep); font-weight: 600; }
+
+  /* Form fields */
+  .field-group { margin-bottom: 18px; }
+  .field-group label {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--text-soft);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .field-group textarea,
+  .field-group input[type="text"] {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid #ece8f8;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: #faf8ff;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field-group textarea:focus,
+  .field-group input[type="text"]:focus { border-color: var(--accent); }
+  .field-group textarea { min-height: 80px; }
+  .exam-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* CTA button */
+  .cta-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--deep) 0%, #9b8ac4 100%);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    margin-top: 8px;
+  }
+  .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(123,107,168,0.3); }
+  .cta-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  /* Results section */
+  #results { display: none; margin-top: 32px; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 10px 18px;
+    border: 2px solid #ece8f8;
+    border-radius: 24px;
+    background: white;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.88rem;
+    color: var(--text-soft);
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--deep); }
+  .tab-btn.active {
+    background: var(--deep);
+    border-color: var(--deep);
+    color: white;
+    font-weight: 600;
+  }
+
+  /* Tab content */
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* Section card */
+  .section-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    border: 1px solid #ece8f8;
+    margin-bottom: 16px;
+  }
+  .section-card h3 {
+    font-size: 1.1rem;
+    color: var(--deep);
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  /* Breathing exercise */
+  .breathing-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 0;
+    gap: 24px;
+  }
+  .breath-circle {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #c8b8e8 0%, #a898c8 60%, #8878b8 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s;
+    box-shadow: 0 0 30px rgba(168,152,200,0.4);
+  }
+  .breath-circle.breathing-in {
+    animation: breatheIn 4s ease-in-out forwards;
+  }
+  .breath-circle.holding {
+    animation: hold 7s ease-in-out forwards;
+  }
+  .breath-circle.breathing-out {
+    animation: breatheOut 8s ease-in-out forwards;
+  }
+  @keyframes breatheIn {
+    from { transform: scale(1); box-shadow: 0 0 30px rgba(168,152,200,0.4); }
+    to { transform: scale(1.5); box-shadow: 0 0 50px rgba(168,152,200,0.6); }
+  }
+  @keyframes hold {
+    from { transform: scale(1.5); }
+    to { transform: scale(1.5); }
+  }
+  @keyframes breatheOut {
+    from { transform: scale(1.5); box-shadow: 0 0 50px rgba(168,152,200,0.6); }
+    to { transform: scale(1); box-shadow: 0 0 30px rgba(168,152,200,0.4); }
+  }
+  .breath-instruction {
+    font-size: 1.3rem;
+    color: var(--deep);
+    font-weight: 600;
+    text-align: center;
+    min-height: 2rem;
+  }
+  .breath-sub {
+    font-size: 0.9rem;
+    color: var(--text-soft);
+    text-align: center;
+  }
+  .breath-btn {
+    padding: 10px 28px;
+    border: 2px solid var(--deep);
+    border-radius: 24px;
+    background: white;
+    color: var(--deep);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .breath-btn:hover { background: var(--deep); color: white; }
+  .breath-btn.active { background: var(--deep); color: white; }
+
+  /* Grounding cards */
+  .grounding-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .ground-card {
+    background: linear-gradient(135deg, #f4f0fc 0%, #edf6f3 100%);
+    border-radius: 14px;
+    padding: 18px;
+    border: 1px solid #e8e2f8;
+  }
+  .ground-card .icon { font-size: 1.5rem; margin-bottom: 8px; }
+  .ground-card h4 { font-size: 0.9rem; color: var(--deep); margin-bottom: 6px; font-weight: 600; }
+  .ground-card p { font-size: 0.82rem; color: var(--text-soft); }
+
+  /* Reframe content */
+  .reframe-box {
+    background: linear-gradient(135deg, #f4f0fc 0%, #edf6f3 100%);
+    border-radius: 14px;
+    padding: 20px;
+    border-left: 4px solid var(--deep);
+    margin-bottom: 16px;
+  }
+  .reframe-box p { color: var(--text); font-size: 0.95rem; line-height: 1.7; }
+  .reassurance-list {
+    list-style: none;
+    margin: 12px 0;
+  }
+  .reassurance-list li {
+    display: flex;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #faf8ff;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 0.92rem;
+    color: var(--text);
+    border: 1px solid #ece8f8;
+  }
+  .reassurance-list li::before { content: "✦"; color: var(--mint); flex-shrink: 0; margin-top: 1px; }
+  .story-box {
+    background: #fff8f2;
+    border-radius: 14px;
+    padding: 18px;
+    border-left: 4px solid var(--pink-soft);
+    font-size: 0.92rem;
+    color: var(--text-soft);
+    font-style: italic;
+    line-height: 1.7;
+  }
+  .story-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #c4809a;
+    margin-bottom: 6px;
+    font-style: normal;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Pep talk */
+  .pep-talk-text {
+    font-size: 1rem;
+    line-height: 1.85;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+  .pep-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+  .action-btn {
+    padding: 10px 22px;
+    border: 2px solid var(--accent);
+    border-radius: 24px;
+    background: white;
+    color: var(--deep);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .action-btn:hover { background: var(--accent); }
+  .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Tips */
+  .tips-list {
+    list-style: none;
+    margin-bottom: 16px;
+  }
+  .tips-list li {
+    display: flex;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #faf8ff;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    font-size: 0.92rem;
+    border: 1px solid #ece8f8;
+    align-items: flex-start;
+  }
+  .tip-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--deep);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .checklist-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .cl-tab {
+    padding: 6px 14px;
+    border: 1.5px solid #ece8f8;
+    border-radius: 20px;
+    background: white;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.82rem;
+    color: var(--text-soft);
+    transition: all 0.2s;
+  }
+  .cl-tab.active { background: var(--accent2); border-color: var(--mint); color: var(--text); font-weight: 600; }
+  .checklist-content { display: none; }
+  .checklist-content.active { display: block; }
+  .checklist-content ul {
+    list-style: none;
+  }
+  .checklist-content ul li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 8px 0;
+    font-size: 0.9rem;
+    color: var(--text);
+    border-bottom: 1px solid #f0eef8;
+  }
+  .checklist-content ul li::before { content: "☐"; color: var(--deep); flex-shrink: 0; }
+  .blank-box {
+    background: linear-gradient(135deg, #fdf0f6 0%, #f0f0ff 100%);
+    border-radius: 14px;
+    padding: 20px;
+    border-left: 4px solid var(--accent);
+    font-size: 0.92rem;
+    color: var(--text);
+    line-height: 1.75;
+    margin-top: 12px;
+  }
+  .blank-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--deep);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Loading spinner */
+  .loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 32px;
+    color: var(--text-soft);
+    font-size: 0.95rem;
+  }
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #ece8f8;
+    border-top-color: var(--deep);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Error */
+  .error-msg {
+    background: #fff0f4;
+    border: 1px solid #f0c0d0;
+    border-radius: 12px;
+    padding: 16px;
+    color: #904060;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+
+  /* Kind message */
+  .kind-msg-box {
+    background: linear-gradient(135deg, #fef4ff 0%, #f0fef8 100%);
+    border-radius: 14px;
+    padding: 20px;
+    border: 1px solid var(--accent);
+    font-size: 0.95rem;
+    color: var(--text);
+    line-height: 1.75;
+    margin-bottom: 14px;
+    text-align: center;
+    font-style: italic;
+  }
+
+  /* Back button */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border: 2px solid #ece8f8;
+    border-radius: 24px;
+    background: white;
+    color: var(--text-soft);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    margin-bottom: 20px;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--deep); }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.5rem; }
+    .mood-btn { min-width: 80px; padding: 12px 10px; }
+    .exam-row { grid-template-columns: 1fr; }
+    .checkin-card { padding: 20px; }
+    .section-card { padding: 18px; }
+    .tabs { gap: 6px; }
+    .tab-btn { font-size: 0.8rem; padding: 8px 12px; }
+  }
+
+  /* Pill badge */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    background: var(--accent);
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--deep);
+    margin-bottom: 12px;
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #ece8f8, transparent);
+    margin: 20px 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="topbar-title">🌿 Exam Anxiety Coach · Agent #19</div>
+  <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+    <label class="sound-toggle">
+      <input type="checkbox" id="soundToggle"> 🎵 Ambient sound
+    </label>
+    <div class="api-row">
+      <label for="apiKey">Gemini API Key:</label>
+      <input type="password" id="apiKey" placeholder="AIza...">
+      <button class="save-key-btn" onclick="saveKey()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden audio -->
+<audio id="ambientAudio" loop>
+  <!-- Lo-fi ambient: using a public domain lofi track -->
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Main -->
+<div class="main">
+  <div class="hero">
+    <div class="hero-emoji">🌸</div>
+    <h1>Exam Anxiety Coach</h1>
+    <p>You've got this. Let's take a breath and get you ready.</p>
+  </div>
+
+  <!-- Check-in card -->
+  <div class="checkin-card" id="checkinSection">
+    <h2>How are you feeling right now?</h2>
+
+    <div class="mood-grid">
+      <button class="mood-btn" onclick="selectMood(this, 'Panicking')" data-mood="Panicking">
+        <span class="emoji">😱</span>
+        <span>Panicking</span>
+      </button>
+      <button class="mood-btn" onclick="selectMood(this, 'Very anxious')" data-mood="Very anxious">
+        <span class="emoji">😰</span>
+        <span>Very anxious</span>
+      </button>
+      <button class="mood-btn" onclick="selectMood(this, 'A bit nervous')" data-mood="A bit nervous">
+        <span class="emoji">😬</span>
+        <span>A bit nervous</span>
+      </button>
+      <button class="mood-btn" onclick="selectMood(this, 'Okay')" data-mood="Okay">
+        <span class="emoji">😌</span>
+        <span>Okay</span>
+      </button>
+      <button class="mood-btn" onclick="selectMood(this, 'Ready')" data-mood="Ready">
+        <span class="emoji">💪</span>
+        <span>Ready</span>
+      </button>
+    </div>
+
+    <div class="field-group">
+      <label for="worry">What's worrying you most? <span style="color:#bbb;font-weight:400;">(optional)</span></label>
+      <textarea id="worry" placeholder="e.g. I haven't studied enough, I always freeze during exams..."></textarea>
+    </div>
+
+    <div class="exam-row">
+      <div class="field-group">
+        <label for="subject">Subject <span style="color:#bbb;font-weight:400;">(optional)</span></label>
+        <input type="text" id="subject" placeholder="e.g. Math, Biology...">
+      </div>
+      <div class="field-group">
+        <label for="timeLeft">Time until exam <span style="color:#bbb;font-weight:400;">(optional)</span></label>
+        <input type="text" id="timeLeft" placeholder="e.g. 2 hours, tomorrow">
+      </div>
+    </div>
+
+    <button class="cta-btn" id="supportBtn" onclick="getSupport()">🌟 Get Support</button>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+    <button class="back-btn" onclick="goBack()">← Start over</button>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('calm')">🫁 Calm Down Now</button>
+      <button class="tab-btn" onclick="showTab('reframe')">🔄 Reframe Thoughts</button>
+      <button class="tab-btn" onclick="showTab('peptalk')">💬 Your Pep Talk</button>
+      <button class="tab-btn" onclick="showTab('tips')">📋 Last-Minute Tips</button>
+    </div>
+
+    <!-- TAB 1: Calm Down -->
+    <div class="tab-pane active" id="tab-calm">
+      <div class="section-card">
+        <h3>🫁 4-7-8 Breathing Exercise</h3>
+        <p style="color:var(--text-soft);font-size:0.88rem;margin-bottom:4px;">This technique activates your parasympathetic nervous system, reducing anxiety within minutes.</p>
+        <div class="breathing-container">
+          <div class="breath-circle" id="breathCircle">
+            <span style="font-size:2rem;">🌸</span>
+          </div>
+          <div>
+            <div class="breath-instruction" id="breathInstruction">Press Start to begin</div>
+            <div class="breath-sub" id="breathSub">4-7-8 breathing pattern</div>
+          </div>
+          <button class="breath-btn" id="breathBtn" onclick="toggleBreathing()">▶ Start</button>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h3>🌿 Grounding Techniques</h3>
+        <p style="color:var(--text-soft);font-size:0.88rem;margin-bottom:16px;">When anxiety spikes, these techniques pull you back to the present moment.</p>
+        <div class="grounding-grid">
+          <div class="ground-card">
+            <div class="icon">👁️</div>
+            <h4>5-4-3-2-1 Method</h4>
+            <p>Name 5 things you see, 4 you can touch, 3 you hear, 2 you smell, 1 you taste. Returns your mind to now.</p>
+          </div>
+          <div class="ground-card">
+            <div class="icon">🤲</div>
+            <h4>Cold Water Trick</h4>
+            <p>Splash cold water on your wrists or hold something cold. The physical sensation interrupts the anxiety loop.</p>
+          </div>
+          <div class="ground-card">
+            <div class="icon">📦</div>
+            <h4>Box Breathing</h4>
+            <p>Inhale 4 counts, hold 4, exhale 4, hold 4. Repeat 4 times. Used by Navy SEALs to stay calm under pressure.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Reframe -->
+    <div class="tab-pane" id="tab-reframe">
+      <div class="section-card" id="reframeContent">
+        <div class="loader">
+          <div class="spinner"></div>
+          <span>Crafting something kind for you...</span>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:8px;">
+        <button class="action-btn" onclick="generateKindMessage()" id="kindBtn">💌 Tell me something kind</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: Pep Talk -->
+    <div class="tab-pane" id="tab-peptalk">
+      <div class="section-card" id="pepContent">
+        <div class="loader">
+          <div class="spinner"></div>
+          <span>Writing your personal pep talk...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: Tips -->
+    <div class="tab-pane" id="tab-tips">
+      <div class="section-card" id="tipsContent">
+        <div class="loader">
+          <div class="spinner"></div>
+          <span>Preparing tailored tips...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// State
+let selectedMood = '';
+let breathingActive = false;
+let breathPhase = 0;
+let breathTimer = null;
+let speechSynth = window.speechSynthesis;
+let isSpeaking = false;
+
+// Load saved API key
+window.onload = () => {
+  const saved = localStorage.getItem('gemini_api_key');
+  if (saved) document.getElementById('apiKey').value = saved;
+};
+
+function saveKey() {
+  const key = document.getElementById('apiKey').value.trim();
+  if (key) {
+    localStorage.setItem('gemini_api_key', key);
+    const btn = document.querySelector('.save-key-btn');
+    btn.textContent = '✓ Saved';
+    setTimeout(() => btn.textContent = 'Save', 1500);
+  }
+}
+
+function selectMood(btn, mood) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedMood = mood;
+}
+
+function getApiKey() {
+  return document.getElementById('apiKey').value.trim() || localStorage.getItem('gemini_api_key') || '';
+}
+
+async function callGemini(prompt) {
+  const key = getApiKey();
+  if (!key) throw new Error('Please enter your Gemini API key at the top of the page.');
+
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.85, maxOutputTokens: 1200 }
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `API error ${res.status}`);
+  }
+  const data = await res.json();
+  let text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  text = text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+  return JSON.parse(text);
+}
+
+async function getSupport() {
+  if (!selectedMood) { alert('Please select how you are feeling first 🌸'); return; }
+  const btn = document.getElementById('supportBtn');
+  btn.disabled = true;
+  btn.textContent = '✨ Loading your support...';
+
+  const mood = selectedMood;
+  const worry = document.getElementById('worry').value.trim();
+  const subject = document.getElementById('subject').value.trim();
+  const timeLeft = document.getElementById('timeLeft').value.trim();
+
+  // Store for later use
+  window.coachState = { mood, worry, subject, timeLeft };
+
+  document.getElementById('checkinSection').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+
+  // Trigger all AI calls in parallel
+  generateReframe();
+  generatePepTalk();
+  generateTips();
+
+  btn.disabled = false;
+  btn.textContent = '🌟 Get Support';
+}
+
+function goBack() {
+  document.getElementById('checkinSection').style.display = 'block';
+  document.getElementById('results').style.display = 'none';
+  stopBreathing();
+  if (speechSynth) speechSynth.cancel();
+}
+
+function showTab(name) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ── BREATHING ──────────────────────────────────────────────
+const phases = [
+  { label: 'Breathe in...', sub: 'Inhale slowly (4 seconds)', duration: 4000, cls: 'breathing-in' },
+  { label: 'Hold...', sub: 'Hold your breath (7 seconds)', duration: 7000, cls: 'holding' },
+  { label: 'Breathe out...', sub: 'Exhale completely (8 seconds)', duration: 8000, cls: 'breathing-out' }
+];
+
+function toggleBreathing() {
+  if (breathingActive) {
+    stopBreathing();
+  } else {
+    startBreathing();
+  }
+}
+
+function startBreathing() {
+  breathingActive = true;
+  const btn = document.getElementById('breathBtn');
+  btn.textContent = '■ Stop';
+  btn.classList.add('active');
+  runBreathPhase(0);
+}
+
+function stopBreathing() {
+  breathingActive = false;
+  clearTimeout(breathTimer);
+  const btn = document.getElementById('breathBtn');
+  if (btn) { btn.textContent = '▶ Start'; btn.classList.remove('active'); }
+  const circle = document.getElementById('breathCircle');
+  if (circle) circle.className = 'breath-circle';
+  const instr = document.getElementById('breathInstruction');
+  const sub = document.getElementById('breathSub');
+  if (instr) instr.textContent = 'Press Start to begin';
+  if (sub) sub.textContent = '4-7-8 breathing pattern';
+}
+
+function runBreathPhase(idx) {
+  if (!breathingActive) return;
+  const phase = phases[idx];
+  const circle = document.getElementById('breathCircle');
+  const instr = document.getElementById('breathInstruction');
+  const sub = document.getElementById('breathSub');
+
+  circle.className = 'breath-circle ' + phase.cls;
+  instr.textContent = phase.label;
+  sub.textContent = phase.sub;
+
+  breathTimer = setTimeout(() => {
+    if (breathingActive) runBreathPhase((idx + 1) % phases.length);
+  }, phase.duration);
+}
+
+// ── REFRAME ────────────────────────────────────────────────
+async function generateReframe() {
+  const { mood, worry, subject, timeLeft } = window.coachState;
+  const el = document.getElementById('reframeContent');
+
+  const prompt = `A student is feeling ${mood} before their ${subject || 'exam'} in ${timeLeft || 'a few hours'}. Their biggest worry is: '${worry || 'just general anxiety'}'.
+
+Write a warm, evidence-based response to help them reframe their anxiety. Respond in JSON:
+{
+  "reframe": "Reframe their specific worry into something positive and realistic (2-3 sentences)",
+  "reassurances": [
+    "Reassurance 1 based on psychology/evidence",
+    "Reassurance 2",
+    "Reassurance 3"
+  ],
+  "story": "A brief 3-sentence story about someone who felt anxious but did well"
+}
+Return only JSON, no markdown.`;
+
+  try {
+    const data = await callGemini(prompt);
+    el.innerHTML = `
+      <h3>🔄 Reframing Your Worries</h3>
+      <div class="reframe-box"><p>${escHtml(data.reframe)}</p></div>
+      <h4 style="color:var(--deep);font-size:0.95rem;margin-bottom:10px;">Evidence-based reassurances</h4>
+      <ul class="reassurance-list">
+        ${data.reassurances.map(r => `<li>${escHtml(r)}</li>`).join('')}
+      </ul>
+      <div class="story-box">
+        <div class="story-label">✨ A story to inspire you</div>
+        ${escHtml(data.story)}
+      </div>
+    `;
+  } catch(e) {
+    el.innerHTML = `<h3>🔄 Reframe Your Worries</h3><div class="error-msg">⚠️ ${escHtml(e.message)}</div>`;
+  }
+}
+
+async function generateKindMessage() {
+  const btn = document.getElementById('kindBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Finding kind words...';
+  const { mood, worry, subject } = window.coachState;
+
+  const prompt = `Write one very short, warm, uplifting message (2-3 sentences) for a student feeling ${mood} before their ${subject || 'exam'}. Their worry: '${worry || 'general anxiety'}'. Be like a loving friend. Return JSON: { "message": "your message here" }`;
+
+  try {
+    const data = await callGemini(prompt);
+    // Insert kind message at top of reframe section
+    const el = document.getElementById('reframeContent');
+    const existing = el.querySelector('.kind-msg-box');
+    if (existing) existing.remove();
+    const div = document.createElement('div');
+    div.className = 'kind-msg-box';
+    div.innerHTML = `💌 ${escHtml(data.message)}`;
+    el.insertBefore(div, el.firstChild);
+  } catch(e) {
+    alert('Error: ' + e.message);
+  }
+  btn.disabled = false;
+  btn.textContent = '💌 Tell me something kind';
+}
+
+// ── PEP TALK ───────────────────────────────────────────────
+let pepTalkText = '';
+
+async function generatePepTalk() {
+  const { mood, worry, subject } = window.coachState;
+  const el = document.getElementById('pepContent');
+
+  const prompt = `Write a warm, personal pep talk for a student who is feeling ${mood} before their ${subject || 'exam'}. Their worry: '${worry || 'general anxiety'}'.
+Sound like a caring older friend who believes in them completely. Be specific, genuine, and uplifting. 3-4 paragraphs.
+Return JSON: { "pepTalk": "full pep talk text" }`;
+
+  try {
+    const data = await callGemini(prompt);
+    pepTalkText = data.pepTalk;
+    el.innerHTML = `
+      <h3>💬 Your Personal Pep Talk</h3>
+      <div class="pep-talk-text">${escHtml(data.pepTalk)}</div>
+      <div class="pep-actions">
+        <button class="action-btn" id="readAloudBtn" onclick="readAloud()">🔊 Read aloud</button>
+        <button class="action-btn" onclick="regeneratePepTalk()">🔁 New pep talk</button>
+      </div>
+    `;
+  } catch(e) {
+    el.innerHTML = `<h3>💬 Your Pep Talk</h3><div class="error-msg">⚠️ ${escHtml(e.message)}</div>`;
+  }
+}
+
+async function regeneratePepTalk() {
+  const el = document.getElementById('pepContent');
+  el.innerHTML = `<div class="loader"><div class="spinner"></div><span>Writing a fresh pep talk...</span></div>`;
+  if (speechSynth) speechSynth.cancel();
+  await generatePepTalk();
+}
+
+function readAloud() {
+  if (!speechSynth) { alert('Text-to-speech not supported in your browser.'); return; }
+  const btn = document.getElementById('readAloudBtn');
+  if (isSpeaking) {
+    speechSynth.cancel();
+    isSpeaking = false;
+    btn.textContent = '🔊 Read aloud';
+    return;
+  }
+  const utt = new SpeechSynthesisUtterance(pepTalkText);
+  utt.rate = 0.88;
+  utt.pitch = 1.05;
+  utt.onend = () => { isSpeaking = false; if (btn) btn.textContent = '🔊 Read aloud'; };
+  speechSynth.speak(utt);
+  isSpeaking = true;
+  btn.textContent = '⏹ Stop reading';
+}
+
+// ── TIPS ───────────────────────────────────────────────────
+async function generateTips() {
+  const { mood, subject, timeLeft } = window.coachState;
+  const el = document.getElementById('tipsContent');
+
+  const prompt = `Give 5 practical exam tips for a student feeling ${mood} about their ${subject || 'exam'} in ${timeLeft || 'a few hours'}.
+Return JSON: {
+  "tips": ["Tip 1", "Tip 2", "Tip 3", "Tip 4", "Tip 5"],
+  "nightBefore": ["Item 1", "Item 2", "Item 3"],
+  "morningOf": ["Item 1", "Item 2", "Item 3"],
+  "rightBefore": ["Item 1", "Item 2"],
+  "ifYouBlank": "What to do if your mind goes blank during the exam (3-4 sentences)"
+}`;
+
+  try {
+    const data = await callGemini(prompt);
+    el.innerHTML = `
+      <h3>📋 Tailored Tips for You</h3>
+      <ul class="tips-list">
+        ${data.tips.map((t, i) => `<li><span class="tip-num">${i+1}</span><span>${escHtml(t)}</span></li>`).join('')}
+      </ul>
+      <div class="divider"></div>
+      <h4 style="color:var(--deep);margin-bottom:12px;font-size:0.95rem;">Your Timeline Checklist</h4>
+      <div class="checklist-tabs">
+        <button class="cl-tab active" onclick="showChecklist('night', this)">🌙 Night Before</button>
+        <button class="cl-tab" onclick="showChecklist('morning', this)">☀️ Morning Of</button>
+        <button class="cl-tab" onclick="showChecklist('before', this)">⏰ Right Before</button>
+      </div>
+      <div class="checklist-content active" id="cl-night">
+        <ul>${data.nightBefore.map(i => `<li>${escHtml(i)}</li>`).join('')}</ul>
+      </div>
+      <div class="checklist-content" id="cl-morning">
+        <ul>${data.morningOf.map(i => `<li>${escHtml(i)}</li>`).join('')}</ul>
+      </div>
+      <div class="checklist-content" id="cl-before">
+        <ul>${data.rightBefore.map(i => `<li>${escHtml(i)}</li>`).join('')}</ul>
+      </div>
+      <div class="divider"></div>
+      <div class="blank-label">🧠 If You Blank During the Exam</div>
+      <div class="blank-box">${escHtml(data.ifYouBlank)}</div>
+    `;
+  } catch(e) {
+    el.innerHTML = `<h3>📋 Last-Minute Tips</h3><div class="error-msg">⚠️ ${escHtml(e.message)}</div>`;
+  }
+}
+
+function showChecklist(name, btn) {
+  document.querySelectorAll('.checklist-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.cl-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('cl-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── SOUND ──────────────────────────────────────────────────
+document.getElementById('soundToggle').addEventListener('change', function() {
+  const audio = document.getElementById('ambientAudio');
+  if (this.checked) {
+    audio.volume = 0.2;
+    audio.play().catch(() => {});
+  } else {
+    audio.pause();
+  }
+});
+
+// ── UTILS ──────────────────────────────────────────────────
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/\n/g, '<br>');
+}
+</script>
+</body>
+</html>
